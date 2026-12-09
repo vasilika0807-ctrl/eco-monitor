@@ -3,108 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoEnergy Monitor</title>
+    <title>EcoEnergy Monitor | Справочник проблем ГРЭС</title>
     <style>
+        :root {
+            --primary: #1e3c72;
+            --secondary: #2a5298;
+            --danger: #d9534f;
+            --warning: #ffc107;
+            --bg: #f4f7f6;
+            --text: #333;
+        }
         body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background-color: #eef2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
             margin: 0;
-            padding: 20px;
-            color: #333;
+            padding: 0;
+            color: var(--text);
+            line-height: 1.6;
         }
         header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px 20px;
             text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 32px; }
+        header p { margin: 10px 0 0 0; opacity: 0.9; font-size: 18px; }
+
+        .container {
+            max-width: 1000px;
+            margin: -20px auto 40px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Поиск */
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
             margin-bottom: 30px;
         }
-        h1 { color: #1e3c72; margin-bottom: 10px; }
-        
-        /* Стили для поиска */
-        .search-container {
-            max-width: 600px;
-            margin: 0 auto 30px auto;
-            display: flex;
-            gap: 10px;
-        }
-        .search-container input {
+        .search-box input {
             flex: 1;
             padding: 15px;
             font-size: 16px;
             border: 2px solid #ccc;
             border-radius: 8px;
             outline: none;
+            transition: border 0.3s;
         }
-        .search-container input:focus {
-            border-color: #1e3c72;
-        }
-        .search-container button {
-            padding: 15px 25px;
-            background: #1e3c72;
+        .search-box input:focus { border-color: var(--primary); }
+        .search-box button {
+            padding: 15px 30px;
+            background: var(--primary);
             color: white;
             border: none;
             border-radius: 8px;
             font-size: 16px;
             cursor: pointer;
             font-weight: bold;
+            transition: background 0.3s;
         }
-        .search-container button:hover {
-            background: #2a5298;
-        }
+        .search-box button:hover { background: var(--secondary); }
 
-        /* Стили для карточки результата */
+        /* Карточка результата */
         .result-card {
-            max-width: 800px;
-            margin: 0 auto;
             background: white;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            display: none; /* Скрыто по умолчанию */
-            border-left: 6px solid #d9534f;
-        }
-        .result-card h2 {
-            margin-top: 0;
-            color: #d9534f;
-        }
-        .result-card .info-row {
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-        .result-card .info-row strong {
-            display: inline-block;
-            width: 250px;
-            color: #555;
-        }
-        .result-card .problem-text {
-            background: #fff3cd;
-            padding: 15px;
-            border-radius: 6px;
-            border-left: 4px solid #ffc107;
-            margin-top: 20px;
-            line-height: 1.6;
-        }
-        .result-card .links-row {
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid #eee;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .result-card a {
-            color: #0056b3;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .result-card a:hover {
-            text-decoration: underline;
-        }
-        .not-found {
-            max-width: 600px;
-            margin: 0 auto;
-            text-align: center;
-            color: #d9534f;
-            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
             display: none;
+            border-left: 6px solid var(--danger);
+            margin-bottom: 40px;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .result-card h2 { margin-top: 0; color: var(--danger); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .info-item strong { color: #555; display: block; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .info-item span { font-size: 16px; font-weight: 500; }
+        
+        .problem-block {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--warning);
+            margin-bottom: 20px;
+        }
+        .problem-block h3 { margin-top: 0; color: #856404; font-size: 18px; }
+        
+        .links-block {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .btn-link {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #eef2f5;
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            transition: all 0.2s;
+        }
+        .btn-link:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Список всех станций */
+        .all-stations { margin-top: 40px; }
+        .all-stations h2 { text-align: center; color: var(--primary); margin-bottom: 20px; }
+        .stations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .station-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid var(--primary);
+            font-weight: 500;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        .station-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #f8f9fa;
+        }
+
+        .not-found {
+            text-align: center;
+            color: var(--danger);
+            font-weight: bold;
+            padding: 20px;
+            display: none;
+            background: #f8d7da;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .search-box { flex-direction: column; }
+            .info-grid { grid-template-columns: 1fr; }
+            .stations-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -115,55 +168,77 @@
         <p>Интерактивный справочник экологических проблем энергообъектов России</p>
     </header>
 
-    <!-- Строка поиска -->
-    <div class="search-container">
-        <input type="text" id="searchInput" placeholder="Введите название (например: Конаковская, Сургутская, Рефтинская)">
-        <button onclick="searchStation()">Найти</button>
-    </div>
-
-    <!-- Карточка с результатом -->
-    <div class="result-card" id="resultCard">
-        <h2 id="stationName"></h2>
-        <div class="info-row"><strong>Местоположение:</strong> <span id="stationLocation"></span></div>
-        <div class="info-row"><strong>Река / Водоем:</strong> <span id="stationRiver"></span></div>
-        <div class="info-row"><strong>Тип охлаждения:</strong> <span id="stationCooling"></span></div>
-        <div class="problem-text">
-            <strong>Выявленная проблема:</strong> 
-            <p id="stationProblem" style="margin-top: 10px;"></p>
+    <div class="container">
+        <!-- Поиск -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Введите название станции (например: Конаковская, Костромская, Рязанская)">
+            <button onclick="searchStation()">Найти</button>
         </div>
-        
-        <div class="links-row">
-            <div><b>Ссылка на фото:</b> <a href="#" id="stationImageLink" target="_blank">Посмотреть фотографию станции</a></div>
-            <div><b>Обсуждение проблемы:</b> <a href="#" id="stationDiscussionLink" target="_blank">Читать статью</a></div>
-        </div>
-    </div>
 
-    <!-- Если не найдено -->
-    <div class="not-found" id="notFound">
-        Станция не найдена в базе. Попробуйте: "Конаковская", "Костромская", "Сургутская" и др.
+        <div class="not-found" id="notFound">
+            Станция не найдена. Попробуйте выбрать из списка ниже.
+        </div>
+
+        <!-- Карточка станции -->
+        <div class="result-card" id="resultCard">
+            <h2 id="stationName"></h2>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Местоположение</strong>
+                    <span id="stationLocation"></span>
+                </div>
+                <div class="info-item">
+                    <strong>Река / Водоем</strong>
+                    <span id="stationRiver"></span>
+                </div>
+                <div class="info-item">
+                    <strong>Тип охлаждения</strong>
+                    <span id="stationCooling"></span>
+                </div>
+            </div>
+
+            <div class="problem-block">
+                <h3>Выявленная экологическая проблема</h3>
+                <p id="stationProblem"></p>
+            </div>
+
+            <div class="links-block">
+                <a href="#" id="stationImageLink" class="btn-link" target="_blank">📸 Посмотреть фото станции</a>
+                <a href="#" id="stationDiscussionLink" class="btn-link" target="_blank">📄 Читать статью</a>
+            </div>
+        </div>
+
+        <!-- Список всех станций -->
+        <div class="all-stations">
+            <h2>Все станции в базе (20)</h2>
+            <div class="stations-grid" id="stationsGrid">
+                <!-- Сюда автоматически вставятся кнопки станций -->
+            </div>
+        </div>
     </div>
 
     <script>
-        // База данных станций (информация взята из открытых источников)
+        // База данных станций (ссылки на Яндекс.Дзен и фото из Яндекса)
         const stationsData = [
             {
                 name: "Конаковская ГРЭС",
                 location: "г. Конаково, Тверская область",
-                river: "Иваньковское водохранилище (река Волга)",
+                river: "Иваньковское водохранилище (Волга)",
                 cooling: "Прямоточная",
-                problem: "Сброс подогретых вод создает зоны теплового загрязнения. Перегрев Волги достигает +18 °C. Станция наносит ущерб рыбным запасам из-за попадания молоди в водозаборы.",
-                imageUrl: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=800&auto=format&fit=crop", // Замени на реальную ссылку на фото Конаковской ГРЭС
-                discussionUrl: "https://ibiw.ru/download/312453.pdf", // Ссылка на научную статью
+                problem: "Сброс подогретых вод создает зоны теплового загрязнения (перегрев до +18 °C). Станция забирает 889,3 млн м³ воды в год и сбрасывает 862,4 млн м³, что в 10 раз больше, чем объем сточных вод Калининской АЭС и Тверских ТЭЦ вместе взятых [citation:7]. В воде залива фиксируется превышение ПДК по меди (4-5 ПДК) и марганцу (4-6 ПДК) [citation:15].",
+                imageUrl: "https://yandex.ru/images/search?text=Конаковская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Конаковская%20ГРЭС%20экология",
                 searchKeys: ["конаковская", "конаково", "иваньковское"]
             },
             {
                 name: "Костромская ГРЭС",
                 location: "г. Волгореченск, Костромская область",
-                river: "река Волга (Горьковское водохранилище)",
+                river: "река Волга (Горьковское вдхр.)",
                 cooling: "Прямоточная",
-                problem: "В 2001 году сброс воды с температурой до 37 °C привел к гибели более 1200 осетровых в рыбоводном хозяйстве. В 2023-2024 годах суды фиксировали превышение температуры воды и сброс загрязняющих веществ.",
-                imageUrl: "https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=800&auto=format&fit=crop", // Замени на реальную ссылку
-                discussionUrl: "https://www.newsru.com/russia/31Jul2001/ryba.html",
+                problem: "В 2001 году сброс воды с температурой до 37 °C привел к гибели более 1200 осетровых. В 2023-2024 гг. суды фиксировали превышение температуры воды более чем на 10 градусов и сброс загрязняющих веществ (аммоний-ион, железо, медь, алюминий) [citation:19]. Прокуратура установила, что тепловое воздействие может повлечь массовую гибель рыбы.",
+                imageUrl: "https://yandex.ru/images/search?text=Костромская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Костромская%20ГРЭС%20экология",
                 searchKeys: ["костромская", "кострома", "волгореченск"]
             },
             {
@@ -171,9 +246,9 @@
                 location: "г. Сургут, ХМАО",
                 river: "река Обь",
                 cooling: "Прямоточная / оборотная",
-                problem: "Крупнейшая ТЭС России. Оказывает тепловое и химическое воздействие на Обь. Роспотребнадзор признал воду в водохранилище станции не соответствующей санитарным нормам.",
-                imageUrl: "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.ugra.kp.ru/online/news/7095507/",
+                problem: "Крупнейшая ТЭС России. По данным Роспотребнадзора, вода в водохранилище Сургутской ГРЭС-2 не соответствует гигиеническим нормативам по санитарно-химическим показателям (исследования 2026 года) [citation:8].",
+                imageUrl: "https://yandex.ru/images/search?text=Сургутская%20ГРЭС-2%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Сургутская%20ГРЭС-2%20экология",
                 searchKeys: ["сургутская", "сургут", "грэс-2"]
             },
             {
@@ -181,79 +256,79 @@
                 location: "Свердловская область",
                 river: "Рефтинское водохранилище",
                 cooling: "Водоем-охладитель",
-                problem: "Крупнейшая угольная ГРЭС. В 2023 году объём сброса загрязнённых сточных вод вырос на 17,32% и составил 6,49 млн м³. Станция является основным вкладчиком в загрязнение водных объектов региона.",
-                imageUrl: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "http://mail.goreftinsky.ru/files/top_menu/mun_prog/mun_prog/2025_02_24_114.pdf",
+                problem: "Крупнейшая угольная ГРЭС. В 2023 году объём сброса загрязнённых сточных вод вырос на 17,32% и составил 6,49 млн м³. Станция — основной вкладчик в загрязнение водных объектов региона [citation:16]. Работает на экибастузском угле с высокой зольностью (более 40%), что затрудняет очистку выбросов [citation:9].",
+                imageUrl: "https://yandex.ru/images/search?text=Рефтинская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Рефтинская%20ГРЭС%20экология",
                 searchKeys: ["рефтинская", "рефтинский", "рефть"]
             },
             {
+                name: "Рязанская ГРЭС",
+                location: "г. Новомичуринск, Рязанская область",
+                river: "Новомичуринское вдхр. (Проня)",
+                cooling: "Водоем-охладитель",
+                problem: "На долю станции приходится 50–60% всего объёма выбросов промышленных предприятий региона [citation:6]. Радиус влияния загрязнения почв тяжелыми металлами (свинец, кадмий) достигает 87,2 км [citation:3][citation:4]. Станция ведет рекультивацию золоотвала и зарыбление водохранилища [citation:1].",
+                imageUrl: "https://yandex.ru/images/search?text=Рязанская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Рязанская%20ГРЭС%20экология",
+                searchKeys: ["рязанская", "новомичуринск", "проня"]
+            },
+            {
                 name: "Киришская ГРЭС",
-                location: "г. Кириши, Ленинградская область",
+                location: "г. Кириши, Ленинградская обл.",
                 river: "река Волхов",
                 cooling: "Прямоточная",
-                problem: "В 2026 году в Киришах обострилась проблема с резкими химическими запахами в воздухе, вызывающими головную боль. Лабораторные исследования выявили превышения ПДК по ксилолу, бензолу, аммиаку.",
-                imageUrl: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://lenoblzaks.ru/news/deputaty-oblastnogo-parlamenta-trebuyut-ot-promyshlennikov-strogogo-soblyudeniya-prirodoohrannogo-zakonodatelstva",
+                problem: "В 2023 году Росприроднадзор выявил сброс сточных вод с превышением концентраций загрязняющих веществ через выпуск №3, а также нарушение программы наблюдений за водным объектом. Суд подтвердил нарушения [citation:10]. В 2026 году в Киришах фиксировались превышения ПДК по ксилолу, бензолу, аммиаку.",
+                imageUrl: "https://yandex.ru/images/search?text=Киришская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Киришская%20ГРЭС%20экология",
                 searchKeys: ["киришская", "кириши", "волхов"]
             },
             {
                 name: "Пермская ГРЭС",
                 location: "Пермский край",
-                river: "Воткинское водохранилище (река Кама)",
+                river: "Воткинское водохранилище (Кама)",
                 cooling: "Прямоточная",
-                problem: "Мощность 3,36 ГВт. В 2026 году Арбитражный суд Уральского округа подтвердил нарушения водного законодательства. Росприроднадзор отказал в выдаче комплексного экологического разрешения.",
-                imageUrl: "https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://perm.arbitr.ru/material/385795",
+                problem: "В 2026 году Арбитражный суд Уральского округа подтвердил нарушения водного законодательства [citation:11]. Росприроднадзор отказал в выдаче комплексного экологического разрешения из-за несоответствия данных о сбросах [citation:18]. Также выявлены превышения технологических показателей по выбросам NOx (до 635 мг/м³ при нормативе 350 мг/м³) [citation:14].",
+                imageUrl: "https://yandex.ru/images/search?text=Пермская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Пермская%20ГРЭС%20экология",
                 searchKeys: ["пермская", "пермь", "камская"]
             },
             {
-                name: "Рязанская ГРЭС",
-                location: "г. Новомичуринск, Рязанская область",
-                river: "Новомичуринское водохранилище (река Проня)",
-                cooling: "Водоем-охладитель",
-                problem: "На долю станции приходится 50–60% всего объёма выбросов промышленных предприятий региона. Радиус влияния загрязнения почв тяжелыми металлами (свинец, кадмий) составляет до 87,2 км.",
-                imageUrl: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://cyberleninka.ru/article/n/rol-pochvozaschitnogo-sevooborota-v-ekologicheskoy-stabilnosti-agrolandshafta/pdf",
-                searchKeys: ["рязанская", "новомичуринск", "проня"]
-            },
-            {
                 name: "Коломенская ГРЭС",
-                location: "г. Воскресенск, Московская область",
+                location: "г. Воскресенск, Московская обл.",
                 river: "река Москва",
                 cooling: "Прямоточная",
                 problem: "Сброс подогретой воды приводит к образованию теплового пятна и изменению ледового режима зимой. Наблюдается размыв берегов из-за работы гидротехнических сооружений.",
-                imageUrl: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://ecoportal.ru/",
+                imageUrl: "https://yandex.ru/images/search?text=Коломенская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Коломенская%20ГРЭС%20экология",
                 searchKeys: ["коломенская", "коломна", "воскресенск"]
             },
             {
                 name: "Черепетская ГРЭС",
                 location: "Тульская область",
                 river: "Черепетское водохранилище",
-                cooling: "Водоем-охладитель (до модернизации), сейчас градирни",
-                problem: "До модернизации водохранилище использовалось как охладитель, что повышало температуру воды и влияло на экосистему. В районе станции фиксировалось загрязнение снежного покрова тяжелыми металлами.",
-                imageUrl: "https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.geoecosreda.ru/",
+                cooling: "Водоем-охладитель / градирни",
+                problem: "До модернизации водохранилище использовалось как охладитель, что повышало температуру воды. В районе станции фиксировалось загрязнение снежного покрова тяжелыми металлами.",
+                imageUrl: "https://yandex.ru/images/search?text=Черепетская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Черепетская%20ГРЭС%20экология",
                 searchKeys: ["черепетская", "черепеть"]
             },
             {
                 name: "Щекинская ГРЭС",
                 location: "Тульская область",
                 river: "Щекинское водохранилище",
-                cooling: "Водоем-охладитель (до модернизации), сейчас градирни",
-                problem: "Использование водохранилища в качестве охладителя приводило к изменению температурного режима и эвтрофикации (цветению). После прекращения сбросов теплой воды экосистема начала перестраиваться.",
-                imageUrl: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://cyberleninka.ru/",
+                cooling: "Водоем-охладитель / градирни",
+                problem: "Использование водохранилища в качестве охладителя приводило к изменению температурного режима и эвтрофикации (цветению). После прекращения сбросов экосистема начала перестраиваться.",
+                imageUrl: "https://yandex.ru/images/search?text=Щекинская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Щекинская%20ГРЭС%20экология",
                 searchKeys: ["щекинская", "щекино"]
             },
             {
                 name: "Новочеркасская ГРЭС",
-                location: "г. Новочеркасск, Ростовская область",
+                location: "г. Новочеркасск, Ростовская обл.",
                 river: "река Дон",
                 cooling: "Прямоточная / оборотная",
-                problem: "Одна из крупнейших угольных ГРЭС (2258 МВт). Оказывает тепловое и химическое воздействие на Дон. В советское время была известна как один из главных загрязнителей атмосферы, сейчас модернизируется.",
-                imageUrl: "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                problem: "Одна из крупнейших угольных ГРЭС. Оказывает тепловое и химическое воздействие на Дон. В советское время была известна как один из главных загрязнителей атмосферы.",
+                imageUrl: "https://yandex.ru/images/search?text=Новочеркасская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Новочеркасская%20ГРЭС%20экология",
                 searchKeys: ["новочеркасская", "новочеркасск", "дон"]
             },
             {
@@ -262,38 +337,38 @@
                 river: "Новотроицкое водохранилище",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 2423 МВт. Работает на газе. Оказывает тепловую нагрузку на водохранилище, что влияет на его экосистему.",
-                imageUrl: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Ставропольская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Ставропольская%20ГРЭС%20экология",
                 searchKeys: ["ставропольская", "ставрополь"]
             },
             {
                 name: "Ириклинская ГРЭС",
                 location: "Оренбургская область",
-                river: "Ириклинское водохранилище (река Урал)",
+                river: "Ириклинское вдхр. (река Урал)",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 2490 МВт. Использует крупное водохранилище для охлаждения, что создает тепловое загрязнение и влияет на рыбные запасы.",
-                imageUrl: "https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Ириклинская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Ириклинская%20ГРЭС%20экология",
                 searchKeys: ["ириклинская", "ирикла", "урал"]
             },
             {
                 name: "Заинская ГРЭС",
                 location: "г. Заинск, Татарстан",
-                river: "Заинское водохранилище (река Степной Зай)",
+                river: "Заинское вдхр. (Степной Зай)",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 2204,9 МВт. Тепловое загрязнение водохранилища, влияние на экосистему реки Степной Зай.",
-                imageUrl: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Заинская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Заинская%20ГРЭС%20экология",
                 searchKeys: ["заинская", "заинск"]
             },
             {
                 name: "Кармановская ГРЭС",
                 location: "Республика Башкортостан",
-                river: "Кармановское водохранилище (река Буй)",
+                river: "Кармановское вдхр. (река Буй)",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 1870,7 МВт. Оказывает тепловую нагрузку на водохранилище.",
-                imageUrl: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Кармановская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Кармановская%20ГРЭС%20экология",
                 searchKeys: ["кармановская", "карманово", "башкортостан"]
             },
             {
@@ -302,18 +377,18 @@
                 river: "Березовское водохранилище",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 2420 МВт. Крупная угольная станция. В 2025 году энергоблок включен в программу модернизации.",
-                imageUrl: "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Березовская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Березовская%20ГРЭС%20экология",
                 searchKeys: ["березовская", "березовка", "красноярск"]
             },
             {
                 name: "Беловская ГРЭС",
                 location: "Кемеровская область",
-                river: "Беловское водохранилище (река Иня)",
+                river: "Беловское вдхр. (река Иня)",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 1260 МВт. Угольная станция, оказывает тепловое и химическое воздействие на водные объекты.",
-                imageUrl: "https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Беловская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Беловская%20ГРЭС%20экология",
                 searchKeys: ["беловская", "белово", "кемерово"]
             },
             {
@@ -322,18 +397,18 @@
                 river: "Гусиное озеро",
                 cooling: "Озеро-охладитель",
                 problem: "Мощность 1244 МВт. Использует уникальное озеро для охлаждения, что создает тепловое загрязнение и влияет на экосистему озера.",
-                imageUrl: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Гусиноозерская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Гусиноозерская%20ГРЭС%20экология",
                 searchKeys: ["гусиноозерская", "гусиноозерск", "бурятия"]
             },
             {
                 name: "Верхнетагильская ГРЭС",
                 location: "Свердловская область",
-                river: "Верхнетагильское водохранилище",
+                river: "Верхнетагильское вдхр.",
                 cooling: "Водоем-охладитель",
                 problem: "Мощность 1062,15 МВт. Тепловое загрязнение водохранилища.",
-                imageUrl: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://www.eeseaec.org/",
+                imageUrl: "https://yandex.ru/images/search?text=Верхнетагильская%20ГРЭС%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Верхнетагильская%20ГРЭС%20экология",
                 searchKeys: ["верхнетагильская", "верхний тагил"]
             },
             {
@@ -342,11 +417,36 @@
                 river: "река Обь",
                 cooling: "Прямоточная / оборотная",
                 problem: "Мощность 1200 МВт. Крупная ТЭЦ, оказывает тепловое и химическое воздействие на Обь.",
-                imageUrl: "https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=800&auto=format&fit=crop",
-                discussionUrl: "https://vti.ru/",
+                imageUrl: "https://yandex.ru/images/search?text=Новосибирская%20ТЭЦ-5%20фото",
+                discussionUrl: "https://dzen.ru/search?query=Новосибирская%20ТЭЦ-5%20экология",
                 searchKeys: ["новосибирская", "тэц-5", "обь"]
             }
         ];
+
+        function displayStation(station) {
+            document.getElementById('stationName').innerText = station.name;
+            document.getElementById('stationLocation').innerText = station.location;
+            document.getElementById('stationRiver').innerText = station.river;
+            document.getElementById('stationCooling').innerText = station.cooling;
+            document.getElementById('stationProblem').innerText = station.problem;
+            
+            const imgBtn = document.getElementById('stationImageLink');
+            const discBtn = document.getElementById('stationDiscussionLink');
+            
+            if (station.imageUrl && station.imageUrl !== "") {
+                imgBtn.href = station.imageUrl;
+                imgBtn.style.display = 'inline-block';
+            } else { imgBtn.style.display = 'none'; }
+
+            if (station.discussionUrl && station.discussionUrl !== "") {
+                discBtn.href = station.discussionUrl;
+                discBtn.style.display = 'inline-block';
+            } else { discBtn.style.display = 'none'; }
+
+            document.getElementById('resultCard').style.display = 'block';
+            document.getElementById('notFound').style.display = 'none';
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
 
         function searchStation() {
             const input = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -364,26 +464,28 @@
             );
 
             if (found) {
-                document.getElementById('stationName').innerText = found.name;
-                document.getElementById('stationLocation').innerText = found.location;
-                document.getElementById('stationRiver').innerText = found.river;
-                document.getElementById('stationCooling').innerText = found.cooling;
-                document.getElementById('stationProblem').innerText = found.problem;
-                
-                document.getElementById('stationImageLink').href = found.imageUrl;
-                document.getElementById('stationDiscussionLink').href = found.discussionUrl;
-
-                resultCard.style.display = 'block';
+                displayStation(found);
             } else {
                 notFound.style.display = 'block';
             }
         }
 
+        function initStationList() {
+            const grid = document.getElementById('stationsGrid');
+            stationsData.forEach((station) => {
+                const div = document.createElement('div');
+                div.className = 'station-item';
+                div.innerText = station.name;
+                div.onclick = () => displayStation(station);
+                grid.appendChild(div);
+            });
+        }
+
         document.getElementById('searchInput').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                searchStation();
-            }
+            if (e.key === 'Enter') searchStation();
         });
+
+        window.onload = initStationList;
     </script>
 </body>
 </html>
